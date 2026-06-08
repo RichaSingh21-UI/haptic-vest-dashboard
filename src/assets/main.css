@@ -1,47 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap');
-
 :root {
-  --bg-deep:    #0b0d10;
-  --bg-panel:   #111418;
-  --bg-card:    #161b22;
-  --bg-hover:   #1c2330;
-  --border:     #252d3a;
-  --border-hi:  #2e3d52;
-  --gold:       #e8a020;
-  --gold-dim:   #7a5210;
-  --gold-glow:  rgba(232, 160, 32, 0.25);
-  --cyan:       #35c8e0;
-  --cyan-dim:   #164e5c;
-  --cyan-glow:  rgba(53, 200, 224, 0.2);
-  --red:        #e03535;
-  --red-glow:   rgba(224, 53, 53, 0.35);
-  --text-pri:   #d4dce8;
-  --text-sec:   #6b7a90;
-  --text-dim:   #3a4454;
-  --radius:     6px;
-  --font-mono:  'Share Tech Mono', monospace;
-  --font-ui:    'Barlow', sans-serif;
-  --font-label: 'Barlow Condensed', sans-serif;
+  --bg-deep:#0b0d10;--bg-panel:#111418;--bg-card:#161b22;--border:#252d3a;--border-hi:#2e3d52;
+  --gold:#e8a020;--gold-dim:#7a5210;--gold-glow:rgba(232,160,32,0.25);
+  --cyan:#35c8e0;--cyan-glow:rgba(53,200,224,0.2);
+  --red:#e03535;--text-pri:#d4dce8;--text-sec:#6b7a90;--text-dim:#3a4454;
+  --radius:6px;--font-mono:'Share Tech Mono',monospace;--font-ui:'Barlow',sans-serif;--font-label:'Barlow Condensed',sans-serif;
 }
-
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html, body, #app {
-  height: 100%;
-}
-
-body {
-  background: var(--bg-deep);
-  color: var(--text-pri);
-  font-family: var(--font-ui);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 2px; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body,#app{height:100%;}
+body{background:var(--bg-deep);color:var(--text-pri);font-family:var(--font-ui);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}

@@ -1,69 +1,106 @@
 <template>
   <div class="vest-panel">
     <div class="vest-panel-title">{{ side === 'front' ? 'Front' : 'Back' }}</div>
-
     <div class="vest-svg-wrap">
-      <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+      <svg viewBox="0 0 204 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="vestGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%"   stop-color="#1e2535"/>
+            <stop offset="100%" stop-color="#151c28"/>
+          </linearGradient>
+          <filter id="vestShadow">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.5"/>
+          </filter>
+        </defs>
 
-        <!-- ── Vest body ── -->
-        <path class="vest-body" d="
-          M60,20 L38,45 L30,90 L28,160 L32,240 L60,248 L100,252 L140,248 L168,240
-          L172,160 L170,90 L162,45 L140,20 Q130,10 100,8 Q70,10 60,20Z
+        <!-- ═══ VEST SILHOUETTE ═══ -->
+        <!-- Main body -->
+        <path class="vest-body" filter="url(#vestShadow)" d="
+          M68,28 C62,24 52,26 44,34 L30,58 C26,66 24,76 24,86
+          L22,170 C22,182 24,194 28,204 L34,252 C36,260 42,266 50,268
+          L102,272 L154,268 C162,266 168,260 170,252 L176,204
+          C180,194 182,182 182,170 L180,86 C180,76 178,66 174,58
+          L160,34 C152,26 142,24 136,28
+          C128,14 114,8 102,8 C90,8 76,14 68,28Z
         "/>
 
-        <!-- Shoulder straps -->
-        <path class="vest-strap" d="M60,20 Q55,18 50,22 L38,45 L60,52 L72,30Z"/>
-        <path class="vest-strap" d="M140,20 Q145,18 150,22 L162,45 L140,52 L128,30Z"/>
+        <!-- Shoulder pad left -->
+        <path class="vest-shoulder" d="M44,34 C36,38 30,48 28,58 L44,62 C48,52 54,44 62,40Z"/>
+        <!-- Shoulder pad right -->
+        <path class="vest-shoulder" d="M160,34 C168,38 174,48 176,58 L160,62 C156,52 150,44 142,40Z"/>
 
-        <!-- Collar -->
-        <path v-if="side === 'front'"
-          d="M72,30 Q100,14 128,30 L122,48 Q100,36 78,48Z"
-          fill="#0e1218" stroke="#252d3a" stroke-width="1"/>
-        <path v-else
-          d="M72,30 Q100,20 128,30 L122,42 Q100,34 78,42Z"
-          fill="#0e1218" stroke="#252d3a" stroke-width="1"/>
+        <!-- Collar cutout front -->
+        <path v-if="side==='front'" class="vest-collar"
+          d="M68,28 C76,20 88,14 102,14 C116,14 128,20 136,28 L128,44 C122,36 114,32 102,32 C90,32 82,36 76,44Z"/>
+        <!-- Collar back - narrower -->
+        <path v-else class="vest-collar"
+          d="M68,28 C76,22 88,16 102,16 C116,16 128,22 136,28 L130,40 C124,34 114,30 102,30 C90,30 80,34 74,40Z"/>
 
-        <!-- Back hardware box (back only) -->
-        <g v-if="side === 'back'">
-          <rect x="78" y="18" width="44" height="30" rx="4"
-                fill="#0e1218" stroke="#2e3d52" stroke-width="1.5"/>
-          <rect x="83" y="23" width="34" height="14" rx="2"
-                fill="#111820" stroke="#1c2535" stroke-width="1"/>
-          <rect x="86" y="26" width="6" height="6" rx="1" fill="#1a2535" stroke="#2e3d52" stroke-width="0.8"/>
-          <rect x="97" y="26" width="6" height="6" rx="1" fill="#1a2535" stroke="#2e3d52" stroke-width="0.8"/>
-          <rect x="108" y="26" width="6" height="6" rx="1" fill="#1a2535" stroke="#2e3d52" stroke-width="0.8"/>
+        <!-- ── Back hardware box ── -->
+        <g v-if="side==='back'">
+          <rect x="76" y="16" width="52" height="36" rx="5" class="vest-hardware"/>
+          <rect x="81" y="21" width="42" height="18" rx="3" class="vest-hardware-inner"/>
+          <rect x="84" y="24" width="8" height="8" rx="2" class="vest-btn"/>
+          <rect x="98" y="24" width="8" height="8" rx="2" class="vest-btn"/>
+          <rect x="112" y="24" width="8" height="8" rx="2" class="vest-btn"/>
+          <circle cx="84" cy="46" r="2" fill="#2e3d52"/>
+          <circle cx="102" cy="46" r="2" fill="#2e3d52"/>
+          <circle cx="120" cy="46" r="2" fill="#2e3d52"/>
         </g>
 
-        <!-- Front chest detail -->
-        <rect v-if="side === 'front'" x="82" y="56" width="36" height="6" rx="3"
-              fill="#111418" stroke="#252d3a" stroke-width="1"/>
+        <!-- Chest plate (front only) -->
+        <g v-if="side==='front'">
+          <rect x="80" y="52" width="44" height="8" rx="4" class="vest-plate"/>
+          <rect x="88" y="56" width="28" height="2" rx="1" fill="#2e3d52" opacity="0.6"/>
+        </g>
 
-        <!-- Center seam -->
-        <line class="vest-seam" x1="100" y1="52" x2="100" y2="248"/>
-        <!-- Zone seam -->
-        <path class="vest-seam" d="M36,135 Q100,130 164,135"/>
-        <!-- Bottom clasp -->
-        <rect x="88" y="244" width="24" height="6" rx="3" fill="#111418" stroke="#252d3a" stroke-width="1"/>
+        <!-- Buckle straps -->
+        <rect x="86" y="258" width="32" height="10" rx="5" class="vest-buckle"/>
+        <rect x="92" y="261" width="20" height="4" rx="2" fill="#1a2535"/>
 
-        <!-- Zone watermarks -->
-        <text class="zone-wm" x="100" y="102" text-anchor="middle"
-              :fill="side === 'front' ? 'rgba(232,160,32,0.12)' : 'rgba(53,200,224,0.12)'">
-          UPPER
-        </text>
-        <text class="zone-wm" x="100" y="198" text-anchor="middle"
-              :fill="side === 'front' ? 'rgba(192,96,16,0.12)' : 'rgba(26,128,144,0.12)'">
-          LOWER
-        </text>
+        <!-- Side panels left -->
+        <path class="vest-side" d="M22,120 L22,200 C22,200 28,204 34,202 L34,118Z"/>
+        <!-- Side panels right -->
+        <path class="vest-side" d="M182,120 L182,200 C182,200 176,204 170,202 L170,118Z"/>
 
-        <!-- Actuators -->
-        <g
-          v-for="act in actuators"
-          :key="act.id + act.zone"
-          :class="['actuator', act.active ? 'active' : 'idle', act.zone, pqOn && act.active ? 'zone-on' : '']"
-          @click="$emit('toggle', act.id)"
-        >
-          <rect :x="act.x - 8" :y="act.y - 8" width="16" height="16" rx="3"/>
-          <text class="act-label" :x="act.x" :y="act.y + 3" text-anchor="middle">{{ act.id }}</text>
+        <!-- Horizontal seams -->
+        <path class="vest-seam" d="M28,138 C60,134 144,134 176,138"/>
+        <path class="vest-seam" d="M30,180 C62,177 142,177 174,180"/>
+
+        <!-- Vertical center seam -->
+        <line class="vest-seam" x1="102" y1="52" x2="102" y2="268"/>
+
+        <!-- Stitching details -->
+        <path class="vest-stitch" d="M36,90 C60,88 144,88 168,90"/>
+        <path class="vest-stitch" d="M24,155 C56,152 148,152 180,155"/>
+
+        <!-- Zone division line with label -->
+        <path class="zone-line" d="M26,165 Q102,160 178,165"/>
+
+        <!-- Zone watermark labels -->
+        <text class="zone-wm" x="102" y="112" text-anchor="middle"
+          :fill="side==='front' ? 'rgba(232,160,32,0.1)' : 'rgba(53,200,224,0.1)'">UPPER</text>
+        <text class="zone-wm" x="102" y="215" text-anchor="middle"
+          :fill="side==='front' ? 'rgba(192,96,16,0.1)' : 'rgba(26,128,144,0.1)'">LOWER</text>
+
+        <!-- ═══ ACTUATORS ═══ -->
+        <g v-for="act in actuators" :key="`${side}-${act.id}-${act.zone}`">
+          <!-- Disabled overlay zone -->
+          <g v-if="isActuatorDisabled(act)"
+             class="actuator actuator-disabled"
+             :title="`Actuator ${act.id} (${act.zone} — disabled)`">
+            <rect :x="act.x-9" :y="act.y-9" width="18" height="18" rx="3" class="act-rect-disabled"/>
+            <text class="act-label-disabled" :x="act.x" :y="act.y+3.5" text-anchor="middle">{{ act.id }}</text>
+          </g>
+          <!-- Active / clickable actuator -->
+          <g v-else
+             :class="['actuator', act.active ? 'active' : 'idle']"
+             @click="$emit('toggle', act.id)"
+             :title="`Actuator ${act.id}`">
+            <rect :x="act.x-9" :y="act.y-9" width="18" height="18" rx="3"
+              :class="['act-rect', act.zone, act.active ? 'on' : 'off']"/>
+            <text class="act-label" :x="act.x" :y="act.y+3.5" text-anchor="middle">{{ act.id }}</text>
+          </g>
         </g>
 
       </svg>
@@ -72,8 +109,9 @@
     <!-- Legend -->
     <div class="zone-legend">
       <div v-for="item in legend" :key="item.label" class="legend-item">
-        <div class="legend-dot" :style="`background:${item.color}`"></div>
-        {{ item.label }}
+        <div class="legend-dot" :style="`background:${item.color};opacity:${item.active ? 1 : 0.3}`"></div>
+        <span :style="item.active ? '' : 'opacity:0.4'">{{ item.label }}</span>
+        <span v-if="!item.active" class="legend-locked">🔒</span>
       </div>
     </div>
   </div>
@@ -83,110 +121,92 @@
 import { computed } from 'vue'
 
 const props = defineProps({
-  side:      { type: String,  required: true },   // 'front' | 'back'
-  actuators: { type: Array,   required: true },
-  pqOn:      { type: Boolean, default: false },
+  side:       { type: String,  required: true },
+  actuators:  { type: Array,   required: true },
+  pqOn:       { type: Boolean, default: false },
+  activeZone: { type: String,  default: 'upperFront' },
 })
 defineEmits(['toggle'])
+
+// Which zone key maps to this side + zone
+function zoneKey(act) {
+  if (props.side === 'front') return act.zone === 'upper' ? 'upperFront' : 'lowerFront'
+  return act.zone === 'upper' ? 'upperBack' : 'lowerBack'
+}
+
+// Actuator is disabled if its zone is not the currently selected activeZone
+function isActuatorDisabled(act) {
+  return zoneKey(act) !== props.activeZone
+}
 
 const legend = computed(() =>
   props.side === 'front'
     ? [
-        { label: 'Upper Front', color: '#e8a020' },
-        { label: 'Lower Front', color: '#c06010' },
+        { label: 'Upper Front', color: '#e8a020', active: props.activeZone === 'upperFront' },
+        { label: 'Lower Front', color: '#c06010', active: props.activeZone === 'lowerFront' },
       ]
     : [
-        { label: 'Upper Back', color: '#35c8e0' },
-        { label: 'Lower Back', color: '#1a8090' },
+        { label: 'Upper Back',  color: '#35c8e0', active: props.activeZone === 'upperBack'  },
+        { label: 'Lower Back',  color: '#1a8090', active: props.activeZone === 'lowerBack'  },
       ]
 )
 </script>
 
 <style scoped>
-.vest-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  max-width: 420px;
-}
+.vest-panel { display:flex; flex-direction:column; align-items:center; }
 .vest-panel-title {
-  font-family: var(--font-label);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  margin-bottom: 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-  width: 100%;
-  text-align: center;
+  font-family:var(--font-label); font-size:11px; font-weight:700;
+  letter-spacing:0.2em; text-transform:uppercase; color:var(--text-dim);
+  margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--border);
+  width:100%; text-align:center;
 }
-.vest-svg-wrap {
-  width: 260px;
-}
-.vest-svg-wrap svg {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 8px 32px rgba(0,0,0,0.6));
-}
+.vest-svg-wrap { width:220px; }
+.vest-svg-wrap svg { width:100%; height:auto; overflow:visible; }
 
-/* Vest shapes */
-.vest-body    { fill: #1a2030; stroke: #2e3d52; stroke-width: 1.5; }
-.vest-strap   { fill: #141820; stroke: #252d3a; stroke-width: 1; }
-.vest-seam    { fill: none; stroke: #2e3d52; stroke-width: 0.8; stroke-dasharray: 4 3; }
+/* Vest body parts */
+.vest-body     { fill:url(#vestGrad); stroke:#2e3d52; stroke-width:1.5; }
+.vest-shoulder { fill:#141c28; stroke:#252d3a; stroke-width:1; }
+.vest-collar   { fill:#0c1018; stroke:#252d3a; stroke-width:1; }
+.vest-hardware { fill:#0e1420; stroke:#2e3d52; stroke-width:1.2; }
+.vest-hardware-inner { fill:#111a28; stroke:#1c2535; stroke-width:1; }
+.vest-btn      { fill:#1a2535; stroke:#2e3d52; stroke-width:0.8; }
+.vest-plate    { fill:#111820; stroke:#252d3a; stroke-width:1; }
+.vest-buckle   { fill:#111418; stroke:#252d3a; stroke-width:1; }
+.vest-side     { fill:#131820; stroke:#252d3a; stroke-width:1; opacity:0.7; }
+.vest-seam     { fill:none; stroke:#2a3545; stroke-width:0.8; stroke-dasharray:5 3; }
+.vest-stitch   { fill:none; stroke:#1e2c3c; stroke-width:0.5; stroke-dasharray:2 4; }
+.zone-line     { fill:none; stroke:#2e3d52; stroke-width:0.6; stroke-dasharray:3 5; opacity:0.6; }
+.zone-wm       { font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:800; letter-spacing:4px; pointer-events:none; user-select:none; }
 
-/* Zone watermarks */
-.zone-wm {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  pointer-events: none;
-  user-select: none;
-}
+/* Actuator - active zone */
+.actuator { cursor:pointer; }
+.act-rect  { stroke-width:1.5; transition:fill .2s, filter .2s, stroke .2s; }
 
-/* Actuators */
-.actuator { cursor: pointer; }
-.actuator rect { transition: fill .2s, filter .2s, stroke .2s; }
+/* OFF state */
+.act-rect.off        { fill:#1c2535; stroke:#2e3d52; }
 
-.actuator.idle rect   { fill: #1c2535; stroke: #2e3d52; stroke-width: 1.5; }
-.actuator.active rect { fill: var(--gold); stroke: #b07010; filter: drop-shadow(0 0 5px var(--gold-glow)); }
+/* ON state by zone */
+.act-rect.upper.on   { fill:var(--gold);  stroke:#a07010; filter:drop-shadow(0 0 5px var(--gold-glow)); }
+.act-rect.lower.on   { fill:#c06010;      stroke:#904808; filter:drop-shadow(0 0 5px rgba(192,96,16,.5)); }
 
-/* Zone-tinted active states */
-.actuator.zone-upper-front.zone-on rect { fill: var(--gold); filter: drop-shadow(0 0 6px var(--gold-glow)); }
-.actuator.zone-lower-front.zone-on rect { fill: #c06010;     filter: drop-shadow(0 0 6px rgba(192,96,16,.5)); }
-.actuator.zone-upper-back.zone-on  rect { fill: var(--cyan); filter: drop-shadow(0 0 6px var(--cyan-glow)); }
-.actuator.zone-lower-back.zone-on  rect { fill: #1a8090;     filter: drop-shadow(0 0 6px rgba(26,128,144,.5)); }
-.actuator:hover rect { stroke: var(--gold); filter: drop-shadow(0 0 4px var(--gold-glow)); }
+/* Back zone colors */
+.vest-panel:has(+ .vest-panel) .act-rect.upper.on { fill:var(--cyan); stroke:#207888; }
+
+.actuator:hover .act-rect { stroke:var(--gold); filter:drop-shadow(0 0 4px var(--gold-glow)); }
 
 .act-label {
-  fill: rgba(180,200,220,0.5);
-  font-family: var(--font-mono);
-  font-size: 7px;
-  pointer-events: none;
-  user-select: none;
+  fill:rgba(200,215,235,0.6); font-family:var(--font-mono); font-size:7.5px;
+  pointer-events:none; user-select:none; font-weight:600;
 }
 
+/* Disabled actuator */
+.actuator-disabled { cursor:not-allowed; }
+.act-rect-disabled { fill:#111620; stroke:#1c2535; stroke-width:1; opacity:0.4; stroke-dasharray:3 2; }
+.act-label-disabled { fill:rgba(100,115,130,0.35); font-family:var(--font-mono); font-size:7.5px; pointer-events:none; user-select:none; }
+
 /* Legend */
-.zone-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 20px;
-}
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-label);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-sec);
-}
-.legend-dot { width: 9px; height: 9px; border-radius: 2px; }
+.zone-legend { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px; }
+.legend-item { display:flex; align-items:center; gap:5px; font-family:var(--font-label); font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-sec); }
+.legend-dot  { width:9px; height:9px; border-radius:2px; transition:opacity .3s; }
+.legend-locked { font-size:8px; opacity:0.5; }
 </style>

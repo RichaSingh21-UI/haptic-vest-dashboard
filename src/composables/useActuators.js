@@ -1,46 +1,53 @@
 import { reactive, computed } from 'vue'
 
-const FRONT_ACTUATORS = [
-  { id: 17, x: 80,  y: 68,  zone: 'zone-upper-front', active: true  },
-  { id: 16, x: 120, y: 68,  zone: 'zone-upper-front', active: true  },
-  { id: 11, x: 62,  y: 100, zone: 'zone-upper-front', active: false },
-  { id: 14, x: 100, y: 95,  zone: 'zone-upper-front', active: true  },
-  { id: 4,  x: 138, y: 100, zone: 'zone-upper-front', active: true  },
-  { id: 2,  x: 55,  y: 120, zone: 'zone-upper-front', active: false },
-  { id: 19, x: 100, y: 118, zone: 'zone-upper-front', active: true  },
-  { id: 18, x: 80,  y: 120, zone: 'zone-upper-front', active: true  },
-  { id: 1,  x: 55,  y: 145, zone: 'zone-lower-front', active: true  },
-  { id: 10, x: 100, y: 142, zone: 'zone-lower-front', active: false },
-  { id: 0,  x: 55,  y: 210, zone: 'zone-lower-front', active: false },
-  { id: 15, x: 100, y: 210, zone: 'zone-lower-front', active: true  },
+// Front vest actuators — positions match reference image
+// Upper zone: 17,16,14,11,4,2,19,18,10,1   Lower zone: 0,15
+const FRONT = [
+  { id:17, x:82,  y:72,  zone:'upper' },
+  { id:16, x:122, y:72,  zone:'upper' },
+  { id:11, x:60,  y:105, zone:'upper' },
+  { id:14, x:102, y:100, zone:'upper' },
+  { id:4,  x:142, y:105, zone:'upper' },
+  { id:2,  x:52,  y:128, zone:'upper' },
+  { id:19, x:102, y:122, zone:'upper' },
+  { id:18, x:78,  y:128, zone:'upper' },
+  { id:10, x:116, y:128, zone:'upper' },
+  { id:1,  x:54,  y:150, zone:'upper' },
+  { id:7,  x:130, y:150, zone:'upper' },
+  { id:0,  x:54,  y:218, zone:'lower' },
+  { id:15, x:102, y:215, zone:'lower' },
+  { id:3,  x:148, y:218, zone:'lower' },
 ]
 
-const BACK_ACTUATORS = [
-  { id: 5,  x: 80,  y: 68,  zone: 'zone-upper-back', active: true  },
-  { id: 9,  x: 120, y: 68,  zone: 'zone-upper-back', active: true  },
-  { id: 6,  x: 80,  y: 95,  zone: 'zone-upper-back', active: false },
-  { id: 13, x: 120, y: 95,  zone: 'zone-upper-back', active: true  },
-  { id: 7,  x: 80,  y: 120, zone: 'zone-upper-back', active: true  },
-  { id: 8,  x: 120, y: 120, zone: 'zone-upper-back', active: false },
-  { id: 14, x: 100, y: 95,  zone: 'zone-upper-back', active: true  },
-  { id: 11, x: 62,  y: 100, zone: 'zone-upper-back', active: false },
-  { id: 18, x: 80,  y: 145, zone: 'zone-upper-back', active: true  },
-  { id: 10, x: 120, y: 145, zone: 'zone-upper-back', active: false },
-  { id: 3,  x: 80,  y: 210, zone: 'zone-lower-back', active: false },
-  { id: 12, x: 120, y: 210, zone: 'zone-lower-back', active: true  },
-  { id: 15, x: 100, y: 230, zone: 'zone-lower-back', active: false },
+// Back vest actuators — positions match reference image
+// Upper zone: 5,9,6,13,14,11,18,10,7,8   Lower zone: 17,3,12,15
+const BACK = [
+  { id:5,  x:82,  y:72,  zone:'upper' },
+  { id:9,  x:122, y:72,  zone:'upper' },
+  { id:6,  x:78,  y:100, zone:'upper' },
+  { id:13, x:124, y:100, zone:'upper' },
+  { id:14, x:102, y:100, zone:'upper' },
+  { id:11, x:60,  y:110, zone:'upper' },
+  { id:17, x:102, y:58,  zone:'upper' },
+  { id:18, x:78,  y:128, zone:'upper' },
+  { id:10, x:124, y:128, zone:'upper' },
+  { id:7,  x:78,  y:150, zone:'upper' },
+  { id:8,  x:124, y:150, zone:'upper' },
+  { id:3,  x:78,  y:215, zone:'lower' },
+  { id:12, x:124, y:215, zone:'lower' },
+  { id:15, x:102, y:230, zone:'lower' },
 ]
 
 export function useActuators() {
-  const frontActuators = reactive(FRONT_ACTUATORS.map(a => ({ ...a })))
-  const backActuators  = reactive(BACK_ACTUATORS.map(a => ({ ...a })))
+  const frontActuators = reactive(FRONT.map(a => ({ ...a, active: true  })))
+  const backActuators  = reactive(BACK.map(a  => ({ ...a, active: false })))
 
   const totalActuators  = computed(() => frontActuators.length + backActuators.length)
   const activeActuators = computed(() =>
-    frontActuators.filter(a => a.active).length +
-    backActuators.filter(a => a.active).length
+    [...frontActuators, ...backActuators].filter(a => a.active).length
   )
 
+  // Only one zone is selectable at a time per side
   function toggleActuator(side, id) {
     const list = side === 'front' ? frontActuators : backActuators
     const act  = list.find(a => a.id === id)
