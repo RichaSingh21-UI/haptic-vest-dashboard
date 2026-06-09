@@ -1,65 +1,61 @@
 import { reactive, computed } from 'vue'
 
 /**
- * Exact actuator indexes and positions from the Skinetic reference image.
- * ViewBox: 240 x 320
+ * Exact layout from reference screenshots.
+ * ViewBox: 240 x 330
  *
- * FRONT (reading reference left-to-right, top-to-bottom):
- *   Row 1:        17(left),  16(right)
- *   Row 2:  11(far-left), 14(center), 2(center-right), 4(right)
- *   Row 3:        18(left), 10(center), 19(right)
- *   Row 4:              1(left), 7(right)
- *   Lower: 0(left), 15(center)
+ * FRONT UF (upper front):
+ *   Row 1: 17 (left),  16 (right)
+ *   Row 2: 11 (far-L), 14 (ctr-L), 2 (ctr-R), 4 (far-R)
+ *   Row 3: 18 (left),  19 (right)
  *
- * BACK (reading reference):
- *   Row 1:        5(left),  9(right)
- *   Row 2:  17(center-top — just the single one)
- *   Row 3:  6(left), 13(right)
- *   Row 4:  11(far-left), 14(center)
- *   Row 5:  18(left), 10(right)
- *   Row 6:  7(left),  8(right)
- *   Lower:  3(left), 15(center), 12(right)
+ * FRONT LF (lower front):
+ *   Row 1: 10 (left),   1 (right)
+ *   Row 2: 15 (left),   0 (right)
+ *
+ * BACK UB (upper back):
+ *   Row 1:  5 (left),   9 (right)
+ *   Row 2:  6 (left),  13 (right)
+ *
+ * BACK LB (lower back):
+ *   Row 1:  7 (left),   8 (right)
+ *   Row 2:  3 (left),  12 (right)
+ *
+ * Radio behavior: only ONE actuator active per zone per side at a time.
  */
 
 const FRONT = [
-  // Upper zone
-  { id: 17, x:  88, y:  80, zone: 'upper' },
-  { id: 16, x: 148, y:  80, zone: 'upper' },
-  { id: 11, x:  60, y: 110, zone: 'upper' },
-  { id: 14, x: 104, y: 106, zone: 'upper' },
-  { id:  2, x: 136, y: 110, zone: 'upper' },
-  { id:  4, x: 168, y: 108, zone: 'upper' },
-  { id: 18, x:  80, y: 138, zone: 'upper' },
-  { id: 10, x: 116, y: 134, zone: 'upper' },
-  { id: 19, x: 148, y: 138, zone: 'upper' },
-  { id:  1, x:  68, y: 162, zone: 'upper' },
-  { id:  7, x: 154, y: 162, zone: 'upper' },
-  // Lower zone
-  { id:  0, x:  68, y: 252, zone: 'lower' },
-  { id: 15, x: 120, y: 248, zone: 'lower' },
+  // ── Upper Front (UF) ──
+  { id: 17, x:  88, y:  90, zone: 'upper' },
+  { id: 16, x: 150, y:  90, zone: 'upper' },
+  { id: 11, x:  58, y: 122, zone: 'upper' },
+  { id: 14, x:  99, y: 122, zone: 'upper' },
+  { id:  2, x: 140, y: 122, zone: 'upper' },
+  { id:  4, x: 180, y: 122, zone: 'upper' },
+  { id: 18, x:  78, y: 152, zone: 'upper' },
+  { id: 19, x: 160, y: 152, zone: 'upper' },
+  // ── Lower Front (LF) ──
+  { id: 10, x:  96, y: 196, zone: 'lower' },
+  { id:  1, x: 142, y: 196, zone: 'lower' },
+  { id: 15, x:  96, y: 242, zone: 'lower' },
+  { id:  0, x: 142, y: 242, zone: 'lower' },
 ]
 
 const BACK = [
-  // Upper zone
-  { id:  5, x:  82, y:  80, zone: 'upper' },
-  { id:  9, x: 152, y:  80, zone: 'upper' },
-  { id: 17, x: 120, y:  68, zone: 'upper' },
-  { id:  6, x:  82, y: 108, zone: 'upper' },
-  { id: 13, x: 152, y: 108, zone: 'upper' },
-  { id: 11, x:  60, y: 118, zone: 'upper' },
-  { id: 14, x: 116, y: 116, zone: 'upper' },
-  { id: 18, x:  82, y: 140, zone: 'upper' },
-  { id: 10, x: 148, y: 140, zone: 'upper' },
-  { id:  7, x:  82, y: 164, zone: 'upper' },
-  { id:  8, x: 148, y: 164, zone: 'upper' },
-  // Lower zone
-  { id:  3, x:  82, y: 248, zone: 'lower' },
-  { id: 15, x: 120, y: 256, zone: 'lower' },
-  { id: 12, x: 152, y: 248, zone: 'lower' },
+  // ── Upper Back (UB) ──
+  { id:  5, x:  96, y:  98, zone: 'upper' },
+  { id:  9, x: 142, y:  98, zone: 'upper' },
+  { id:  6, x:  96, y: 144, zone: 'upper' },
+  { id: 13, x: 142, y: 144, zone: 'upper' },
+  // ── Lower Back (LB) ──
+  { id:  7, x:  96, y: 192, zone: 'lower' },
+  { id:  8, x: 142, y: 192, zone: 'lower' },
+  { id:  3, x:  96, y: 240, zone: 'lower' },
+  { id: 12, x: 142, y: 240, zone: 'lower' },
 ]
 
 export function useActuators() {
-  const frontActuators = reactive(FRONT.map(a => ({ ...a, active: true  })))
+  const frontActuators = reactive(FRONT.map(a => ({ ...a, active: false })))
   const backActuators  = reactive(BACK.map(a  => ({ ...a, active: false })))
 
   const totalActuators  = computed(() => frontActuators.length + backActuators.length)
@@ -67,10 +63,24 @@ export function useActuators() {
     [...frontActuators, ...backActuators].filter(a => a.active).length
   )
 
+  /**
+   * Radio-select: clicking an actuator in the active zone
+   * deselects any other in the same zone, then selects it.
+   * Clicking the already-selected one deselects it.
+   */
   function toggleActuator(side, id) {
     const list = side === 'front' ? frontActuators : backActuators
     const act  = list.find(a => a.id === id)
-    if (act) act.active = !act.active
+    if (!act) return null
+
+    if (act.active) {
+      act.active = false               // deselect if already active
+    } else {
+      list.forEach(a => {              // clear zone, then select
+        if (a.zone === act.zone) a.active = false
+      })
+      act.active = true
+    }
     return act
   }
 
