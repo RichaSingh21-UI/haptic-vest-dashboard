@@ -6,7 +6,7 @@ A production-ready Vue 3 dashboard for controlling a Skinetic haptic vest.
 
 - **5 Intensity Sliders** — Global, Upper Front, Lower Front, Upper Back, Lower Back
 - **Interactive Vest SVG** — Click individual actuators on Front & Back views
-- **PQ Toggle** — Switch between Standard and High Fidelity processing modes
+- **PQ Toggle** — Switch between Standard and High Fidelity priority modes
 - **🔥 Fire Button** — Trigger haptic playback with visual flash feedback
 - **Live Activity Log** — Timestamped event stream
 - **Device Info Panel** — Real-time actuator counts and firmware info
@@ -26,7 +26,7 @@ src/
 ├── components/
 │   ├── TopBar.vue            # Header with tabs and device status
 │   ├── IntensitySlider.vue   # Reusable range slider
-│   ├── PQToggle.vue          # Processing Quality toggle switch
+│   ├── PQToggle.vue          # Priority Queue toggle switch
 │   ├── FireButton.vue        # Trigger button with flash animation
 │   ├── VestSvg.vue           # SVG vest with clickable actuators
 │   ├── ActivityLog.vue       # Scrollable event log

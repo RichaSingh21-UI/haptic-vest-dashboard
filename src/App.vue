@@ -55,7 +55,7 @@
 
         <!-- PQ + Fire -->
         <div class="sidebar-section">
-          <p class="s-label">Processing Quality</p>
+          <p class="s-label">Priority Queue</p>
           <PQToggle v-model="pqOn" @update:model-value="addLog(`PQ ${pqOn ? 'ON' : 'OFF'}`, 'pq')"/>
         </div>
 
