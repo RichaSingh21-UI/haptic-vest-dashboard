@@ -1,7 +1,7 @@
 <template>
   <div class="pq-row">
     <div class="pq-info">
-      <span class="pq-label">Priority Queue</span>
+      <span class="pq-label">Processing Quality</span>
       <span :class="['pq-state', modelValue ? 'on' : '']">
         {{ modelValue ? 'High Fidelity' : 'Standard' }}
       </span>

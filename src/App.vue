@@ -41,21 +41,9 @@
 
         <div class="divider"/>
 
-        <!-- Active Zone selector (controls which vest zone is clickable) -->
-        <div class="sidebar-section">
-          <p class="s-label">Active Zone</p>
-          <div class="zone-pills">
-            <button v-for="z in zoneSliders" :key="z.key"
-              :class="['zone-pill', activeZone === z.key ? 'selected' : '']"
-              @click="setZone(z.key)">{{ z.short }}</button>
-          </div>
-        </div>
-
-        <div class="divider"/>
-
         <!-- PQ + Fire -->
         <div class="sidebar-section">
-          <p class="s-label">Priority Queue</p>
+          <p class="s-label">Processing Quality</p>
           <PQToggle v-model="pqOn" @update:model-value="addLog(`PQ ${pqOn ? 'ON' : 'OFF'}`, 'pq')"/>
         </div>
 
@@ -72,7 +60,6 @@
             <div class="d-row"><span>Actuators</span> <span class="d-val">{{ totalActuators }}</span></div>
             <div class="d-row"><span>Active</span>    <span class="d-val gold">{{ activeActuators }}</span></div>
             <div class="d-row"><span>PQ</span>        <span :class="['d-val', pqOn ? 'gold' : '']">{{ pqOn ? 'ON' : 'OFF' }}</span></div>
-            <div class="d-row"><span>Zone</span>      <span class="d-val cyan">{{ activeZoneLabel }}</span></div>
           </div>
         </div>
 
@@ -89,10 +76,10 @@
         <div class="canvas-inner">
           <div class="vests-row">
             <VestSvg side="front" :actuators="frontActuators"
-              :active-zone="activeZone" :pq-on="pqOn"
+              :pq-on="pqOn"
               @toggle="id => onToggle('front', id)"/>
             <VestSvg side="back"  :actuators="backActuators"
-              :active-zone="activeZone" :pq-on="pqOn"
+              :pq-on="pqOn"
               @toggle="id => onToggle('back', id)"/>
           </div>
         </div>
@@ -103,7 +90,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue' // computed used by bottomStats
 import TopBar          from './components/TopBar.vue'
 import IntensitySlider from './components/IntensitySlider.vue'
 import PQToggle        from './components/PQToggle.vue'
@@ -116,18 +103,15 @@ import { useActivityLog } from './composables/useActivityLog.js'
 
 const connected  = ref(false)
 const pqOn       = ref(false)
-const activeZone = ref('upperFront')
 
 const sliders = reactive({ global: 50, upperFront: 50, lowerFront: 50, upperBack: 50, lowerBack: 50 })
 
 const zoneSliders = [
-  { key: 'upperFront', label: 'Upper Front', short: 'Upper Front' },
-  { key: 'lowerFront', label: 'Lower Front', short: 'Lower Front' },
-  { key: 'upperBack',  label: 'Upper Back',  short: 'Upper Back'  },
-  { key: 'lowerBack',  label: 'Lower Back',  short: 'Lower Back'  },
+  { key: 'upperFront', label: 'Upper Front' },
+  { key: 'lowerFront', label: 'Lower Front' },
+  { key: 'upperBack',  label: 'Upper Back'  },
+  { key: 'lowerBack',  label: 'Lower Back'  },
 ]
-
-const activeZoneLabel = computed(() => zoneSliders.find(z => z.key === activeZone.value)?.label ?? '')
 
 const { frontActuators, backActuators, totalActuators, activeActuators, toggleActuator } = useActuators()
 const { log, addLog } = useActivityLog()
@@ -141,22 +125,11 @@ function onGlobalSlider(val) {
   addLog(`Global → ${val}% (all zones synced)`, '')
 }
 
-function setZone(key) {
-  activeZone.value = key
-  addLog(`Active zone → ${zoneSliders.find(z=>z.key===key)?.label}`, 'pq')
-}
-
 function onPatternChange(p) { addLog(`Pattern → ${p}`, '') }
 function onFire() { addLog('🔥 Fire triggered', 'fire') }
 
+// All zones always active — just radio-toggle within the zone
 function onToggle(side, id) {
-  const list = side === 'front' ? frontActuators : backActuators
-  const act  = list.find(a => a.id === id)
-  if (!act) return
-  const key = side === 'front'
-    ? (act.zone === 'upper' ? 'upperFront' : 'lowerFront')
-    : (act.zone === 'upper' ? 'upperBack'  : 'lowerBack')
-  if (key !== activeZone.value) return
   const t = toggleActuator(side, id)
   if (t) addLog(`Actuator #${id} ${side} ${t.active ? 'ON' : 'OFF'}`, '')
 }
@@ -206,17 +179,6 @@ onMounted(() => {
   font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--cyan); line-height: 1;
 }
 .ring-val small { font-size: 9px; color: var(--text-dim); font-family: var(--font-ui); margin-top: 1px; }
-
-/* Zone pills */
-.zone-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.zone-pill {
-  padding: 5px 10px; border-radius: 20px;
-  border: 1px solid var(--border-hi); background: var(--bg-card);
-  font-family: var(--font-ui); font-size: 11px; font-weight: 500;
-  color: var(--text-sec); cursor: pointer; transition: all .15s;
-}
-.zone-pill:hover { border-color: var(--gold); color: var(--gold); }
-.zone-pill.selected { background: var(--gold-light); border-color: var(--gold); color: var(--gold); font-weight: 600; }
 
 /* Device card */
 .device-card {

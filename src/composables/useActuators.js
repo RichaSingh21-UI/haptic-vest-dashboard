@@ -25,20 +25,20 @@ import { reactive, computed } from 'vue'
  */
 
 const FRONT = [
-  // ── Upper Front (UF) ──
-  { id: 17, x:  88, y:  90, zone: 'upper' },
-  { id: 16, x: 150, y:  90, zone: 'upper' },
-  { id: 11, x:  58, y: 122, zone: 'upper' },
-  { id: 14, x:  99, y: 122, zone: 'upper' },
-  { id:  2, x: 140, y: 122, zone: 'upper' },
-  { id:  4, x: 180, y: 122, zone: 'upper' },
-  { id: 18, x:  78, y: 152, zone: 'upper' },
-  { id: 19, x: 160, y: 152, zone: 'upper' },
-  // ── Lower Front (LF) ──
-  { id: 10, x:  96, y: 196, zone: 'lower' },
-  { id:  1, x: 142, y: 196, zone: 'lower' },
-  { id: 15, x:  96, y: 242, zone: 'lower' },
-  { id:  0, x: 142, y: 242, zone: 'lower' },
+  // ── Upper Front (UF): 17, 16, 11, 14, 2, 4 ──
+  { id: 17, x:  88, y:  92, zone: 'upper' },
+  { id: 16, x: 150, y:  92, zone: 'upper' },
+  { id: 11, x:  58, y: 128, zone: 'upper' },
+  { id: 14, x:  99, y: 128, zone: 'upper' },
+  { id:  2, x: 140, y: 128, zone: 'upper' },
+  { id:  4, x: 180, y: 128, zone: 'upper' },
+  // ── Lower Front (LF): 18, 19, 10, 1, 15, 0 ──
+  { id: 18, x:  72, y: 176, zone: 'lower' },
+  { id: 19, x: 166, y: 176, zone: 'lower' },
+  { id: 10, x:  96, y: 210, zone: 'lower' },
+  { id:  1, x: 142, y: 210, zone: 'lower' },
+  { id: 15, x:  96, y: 252, zone: 'lower' },
+  { id:  0, x: 142, y: 252, zone: 'lower' },
 ]
 
 const BACK = [
@@ -64,9 +64,9 @@ export function useActuators() {
   )
 
   /**
-   * Radio-select: clicking an actuator in the active zone
-   * deselects any other in the same zone, then selects it.
-   * Clicking the already-selected one deselects it.
+   * Radio-select per zone: only one actuator active per zone (upper/lower) per side.
+   * All zones are always clickable — no zone gating.
+   * Clicking the already-selected actuator deselects it.
    */
   function toggleActuator(side, id) {
     const list = side === 'front' ? frontActuators : backActuators

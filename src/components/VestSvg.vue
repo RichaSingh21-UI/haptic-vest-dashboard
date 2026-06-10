@@ -2,12 +2,6 @@
   <div class="vest-panel">
     <div class="vest-title">{{ side === 'front' ? 'Front' : 'Back' }}</div>
     <div class="vest-wrap">
-      <!--
-        viewBox 240 × 330
-        Zone boxes with red outlines exactly like the reference screenshots.
-        Actuators are evenly spaced inside each zone box.
-        Radio select: only one actuator active per zone.
-      -->
       <svg viewBox="0 0 240 330" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient :id="`vg-${side}`" x1="0%" y1="0%" x2="60%" y2="100%">
@@ -16,9 +10,7 @@
           </linearGradient>
         </defs>
 
-        <!-- ══════════════════════════
-             VEST SILHOUETTE
-        ══════════════════════════ -->
+        <!-- ══ VEST SILHOUETTE ══ -->
         <path :fill="`url(#vg-${side})`" stroke="#38495e" stroke-width="1.5" stroke-linejoin="round" d="
           M 80,28  C 72,20 56,22 44,34
           L 24,64  C 18,76 16,90  16,104
@@ -39,7 +31,7 @@
         <path fill="#1e2c3e" stroke="#2e3f54" stroke-width="1"
           d="M 196,34 C 208,42 218,58 222,74 L 204,80 C 200,66 190,52 176,46 Z"/>
 
-        <!-- Side body panels -->
+        <!-- Side panels -->
         <path fill="#18253a" stroke="#253447" stroke-width="0.8" opacity="0.6"
           d="M 16,150 L 16,230 C 22,234 30,232 32,228 L 32,146 Z"/>
         <path fill="#18253a" stroke="#253447" stroke-width="0.8" opacity="0.6"
@@ -82,134 +74,39 @@
         <path fill="none" stroke="#1e2c3c" stroke-width="0.5" stroke-dasharray="3,6"
           d="M 26,110 C 68,106 172,106 214,110"/>
 
-        <!-- ══════════════════════════
-             ZONE BOXES  (red outlines)
-        ══════════════════════════ -->
-
-        <!-- Upper zone box -->
-        <rect
-          :x="uBox.x" :y="uBox.y" :width="uBox.w" :height="uBox.h" rx="4"
-          fill="none"
-          :stroke="activeZone === upperKey ? '#ef4444' : '#5a2a2a'"
-          stroke-width="1.5"
-        />
-        <text
-          :x="uBox.x + 7" :y="uBox.y + 15"
-          font-family="'Barlow Condensed',sans-serif" font-size="12" font-weight="700"
-          :fill="activeZone === upperKey ? '#ef4444' : '#7a3030'">
-          {{ side === 'front' ? 'UF' : 'UB' }}
-        </text>
-
-        <!-- Lower zone box -->
-        <rect
-          :x="lBox.x" :y="lBox.y" :width="lBox.w" :height="lBox.h" rx="4"
-          fill="none"
-          :stroke="activeZone === lowerKey ? '#ef4444' : '#5a2a2a'"
-          stroke-width="1.5"
-        />
-        <text
-          :x="lBox.x + 7" :y="lBox.y + lBox.h - 6"
-          font-family="'Barlow Condensed',sans-serif" font-size="12" font-weight="700"
-          :fill="activeZone === lowerKey ? '#ef4444' : '#7a3030'">
-          {{ side === 'front' ? 'LF' : 'LB' }}
-        </text>
-
-        <!-- ══════════════════════════
-             ACTUATORS
-        ══════════════════════════ -->
-        <g v-for="act in actuators" :key="`${side}-${act.id}`">
-
-          <!-- Disabled (not the active zone) -->
-          <g v-if="isDisabled(act)" style="cursor:not-allowed">
-            <rect
-              :x="act.x - 11" :y="act.y - 11" width="22" height="22" rx="3"
-              fill="#1c2a3c" stroke="#2a3c50" stroke-width="1"
-              stroke-dasharray="3,2" opacity="0.5"
-            />
-            <text :x="act.x" :y="act.y + 4.5" text-anchor="middle"
-              font-family="'Share Tech Mono',monospace" font-size="9"
-              fill="rgba(100,130,160,0.35)" pointer-events="none">{{ act.id }}</text>
-          </g>
-
-          <!-- Active zone — radio clickable -->
-          <g v-else @click="$emit('toggle', act.id)" style="cursor:pointer">
-            <!-- Outer glow when selected -->
-            <rect v-if="act.active"
-              :x="act.x - 15" :y="act.y - 15" width="30" height="30" rx="6"
-              fill="rgba(37,99,235,0.22)"/>
-            <!-- Pad -->
-            <rect
-              :x="act.x - 11" :y="act.y - 11" width="22" height="22" rx="3"
-              :fill="act.active ? '#2563eb' : '#263545'"
-              :stroke="act.active ? '#1d4ed8' : '#374d62'"
-              stroke-width="1.5"
-              :style="act.active ? 'filter:drop-shadow(0 0 5px rgba(37,99,235,0.7))' : ''"/>
-            <!-- Index number -->
-            <text :x="act.x" :y="act.y + 4.5" text-anchor="middle"
-              font-family="'Share Tech Mono',monospace" font-size="9" font-weight="600"
-              :fill="act.active ? '#ffffff' : 'rgba(160,190,220,0.7)'"
-              pointer-events="none">{{ act.id }}</text>
-          </g>
-
+        <!-- ══ ACTUATORS — all zones always active, radio per zone ══ -->
+        <g v-for="act in actuators" :key="`${side}-${act.id}`"
+           @click="$emit('toggle', act.id)" style="cursor:pointer">
+          <!-- Glow halo when selected -->
+          <rect v-if="act.active"
+            :x="act.x - 15" :y="act.y - 15" width="30" height="30" rx="6"
+            fill="rgba(37,99,235,0.22)"/>
+          <!-- Actuator pad -->
+          <rect
+            :x="act.x - 11" :y="act.y - 11" width="22" height="22" rx="3"
+            :fill="act.active ? '#2563eb' : '#263545'"
+            :stroke="act.active ? '#1d4ed8' : '#374d62'"
+            stroke-width="1.5"
+            :style="act.active ? 'filter:drop-shadow(0 0 5px rgba(37,99,235,0.7))' : ''"/>
+          <!-- Index label -->
+          <text :x="act.x" :y="act.y + 4.5" text-anchor="middle"
+            font-family="'Share Tech Mono',monospace" font-size="9" font-weight="600"
+            :fill="act.active ? '#ffffff' : 'rgba(160,190,220,0.7)'"
+            pointer-events="none">{{ act.id }}</text>
         </g>
-      </svg>
-    </div>
 
-    <!-- Zone legend -->
-    <div class="vest-legend">
-      <div v-for="leg in legend" :key="leg.key" class="leg-item"
-           :class="leg.active ? 'leg-active' : ''">
-        <div class="leg-dot" :style="`background:${leg.active ? '#2563eb' : '#d1d5db'}`"/>
-        <span>{{ leg.label }}</span>
-      </div>
+      </svg>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
-
-const props = defineProps({
-  side:       { type: String,  required: true },
-  actuators:  { type: Array,   required: true },
-  activeZone: { type: String,  default: '' },
-  pqOn:       { type: Boolean, default: false },
+defineProps({
+  side:      { type: String,  required: true },
+  actuators: { type: Array,   required: true },
+  pqOn:      { type: Boolean, default: false },
 })
 defineEmits(['toggle'])
-
-const upperKey = computed(() => props.side === 'front' ? 'upperFront' : 'upperBack')
-const lowerKey = computed(() => props.side === 'front' ? 'lowerFront' : 'lowerBack')
-
-function zoneKey(act) {
-  return props.side === 'front'
-    ? (act.zone === 'upper' ? 'upperFront' : 'lowerFront')
-    : (act.zone === 'upper' ? 'upperBack'  : 'lowerBack')
-}
-function isDisabled(act) { return zoneKey(act) !== props.activeZone }
-
-// Zone box dimensions — snugly wrapping each actuator group
-// FRONT UF: actuators span x=58–180, y=90–152  →  box from x=38,y=70 w=168,h=100
-// FRONT LF: actuators span x=96–142, y=196–242 →  box from x=60,y=175 w=118,h=82
-// BACK  UB: actuators span x=96–142, y=98–144  →  box from x=60,y=75  w=118,h=84
-// BACK  LB: actuators span x=96–142, y=192–240 →  box from x=60,y=170 w=118,h=84
-const uBox = computed(() =>
-  props.side === 'front'
-    ? { x: 38,  y: 70,  w: 168, h: 100 }
-    : { x: 60,  y: 75,  w: 118, h:  84 }
-)
-const lBox = computed(() => ({ x: 60, y: 173, w: 118, h: 84 }))
-
-const legend = computed(() =>
-  props.side === 'front'
-    ? [
-        { key: 'upperFront', label: 'UF — Upper Front', active: props.activeZone === 'upperFront' },
-        { key: 'lowerFront', label: 'LF — Lower Front', active: props.activeZone === 'lowerFront' },
-      ]
-    : [
-        { key: 'upperBack',  label: 'UB — Upper Back',  active: props.activeZone === 'upperBack'  },
-        { key: 'lowerBack',  label: 'LB — Lower Back',  active: props.activeZone === 'lowerBack'  },
-      ]
-)
 </script>
 
 <style scoped>
@@ -225,15 +122,4 @@ const legend = computed(() =>
   width: 100%; height: auto; overflow: visible;
   filter: drop-shadow(0 6px 20px rgba(0,0,0,0.14));
 }
-.vest-legend {
-  display: flex; gap: 20px; margin-top: 12px;
-  flex-wrap: wrap; justify-content: center;
-}
-.leg-item {
-  display: flex; align-items: center; gap: 6px;
-  font-family: var(--font-ui); font-size: 11px; font-weight: 500;
-  color: var(--text-dim); transition: color .2s;
-}
-.leg-item.leg-active { color: var(--text-pri); }
-.leg-dot { width: 10px; height: 10px; border-radius: 2px; transition: background .2s; }
 </style>
