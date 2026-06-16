@@ -55,13 +55,21 @@ const BACK = [
 ]
 
 export function useActuators() {
-  const frontActuators = reactive(FRONT.map(a => ({ ...a, active: false })))
-  const backActuators  = reactive(BACK.map(a  => ({ ...a, active: false })))
+  const FRONT_DEFAULTS = new Set([17, 18])
+  const BACK_DEFAULTS  = new Set([5, 7])
+
+  const frontActuators = reactive(FRONT.map(a => ({ ...a, active: FRONT_DEFAULTS.has(a.id) })))
+  const backActuators  = reactive(BACK.map(a  => ({ ...a, active: BACK_DEFAULTS.has(a.id) })))
 
   const totalActuators  = computed(() => frontActuators.length + backActuators.length)
   const activeActuators = computed(() =>
     [...frontActuators, ...backActuators].filter(a => a.active).length
   )
+
+  const activeFrontUpper = computed(() => frontActuators.find(a => a.zone === 'upper' && a.active) ?? null)
+  const activeFrontLower = computed(() => frontActuators.find(a => a.zone === 'lower' && a.active) ?? null)
+  const activeBackUpper  = computed(() => backActuators.find(a  => a.zone === 'upper' && a.active) ?? null)
+  const activeBackLower  = computed(() => backActuators.find(a  => a.zone === 'lower' && a.active) ?? null)
 
   /**
    * Radio-select per zone: only one actuator active per zone (upper/lower) per side.
@@ -73,16 +81,14 @@ export function useActuators() {
     const act  = list.find(a => a.id === id)
     if (!act) return null
 
-    if (act.active) {
-      act.active = false               // deselect if already active
-    } else {
-      list.forEach(a => {              // clear zone, then select
-        if (a.zone === act.zone) a.active = false
-      })
-      act.active = true
-    }
+    if (act.active) return act         // already selected — no-op
+    list.forEach(a => {                // clear zone, then select
+      if (a.zone === act.zone) a.active = false
+    })
+    act.active = true
     return act
   }
 
-  return { frontActuators, backActuators, totalActuators, activeActuators, toggleActuator }
+  return { frontActuators, backActuators, totalActuators, activeActuators, toggleActuator,
+           activeFrontUpper, activeFrontLower, activeBackUpper, activeBackLower }
 }

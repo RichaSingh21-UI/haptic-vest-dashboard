@@ -1,6 +1,6 @@
 <template>
   <div class="app-root">
-    <TopBar :connected="connected" @pattern-change="onPatternChange"/>
+    <TopBar v-model:pattern="selectedPattern" :connected="connected" @pattern-change="onPatternChange"/>
 
     <div class="shell">
       <!-- ── SIDEBAR ── -->
@@ -43,8 +43,9 @@
 
         <!-- PQ + Fire -->
         <div class="sidebar-section">
-          <p class="s-label">Processing Quality</p>
-          <PQToggle v-model="pqOn" @update:model-value="addLog(`PQ ${pqOn ? 'ON' : 'OFF'}`, 'pq')"/>
+          <p class="s-label">Priority Queue</p>
+          <!-- <PQToggle v-model="pqOn" @update:model-value="addLog(`PQ ${pqOn ? 'ON' : 'OFF'}`, 'pq')"/> -->
+          <PQToggle v-model="pqOn" @update:model-value="onPqChange"/>
         </div>
 
         <div class="sidebar-section">
@@ -83,23 +84,27 @@
               @toggle="id => onToggle('back', id)"/>
           </div>
         </div>
-        <BottomBar :stats="bottomStats" :pq-on="pqOn" @fire="onFire"/>
+        <BottomBar :stats="bottomStats" :pq-on="pqOn" @fire="onFire" />
       </main>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue' // computed used by bottomStats
-import TopBar          from './components/TopBar.vue'
-import IntensitySlider from './components/IntensitySlider.vue'
-import PQToggle        from './components/PQToggle.vue'
-import FireButton      from './components/FireButton.vue'
-import VestSvg         from './components/VestSvg.vue'
-import ActivityLog     from './components/ActivityLog.vue'
-import BottomBar       from './components/BottomBar.vue'
-import { useActuators }   from './composables/useActuators.js'
-import { useActivityLog } from './composables/useActivityLog.js'
+import { ref, reactive, computed, onMounted, onBeforeMount } from "vue";
+import TopBar from "./components/TopBar.vue";
+import IntensitySlider from "./components/IntensitySlider.vue";
+import PQToggle from "./components/PQToggle.vue";
+import FireButton from "./components/FireButton.vue";
+import VestSvg from "./components/VestSvg.vue";
+import ActivityLog from "./components/ActivityLog.vue";
+import BottomBar from "./components/BottomBar.vue";
+import { useActuators } from "./composables/useActuators.js";
+import { useActivityLog } from "./composables/useActivityLog.js";
+
+import { socket } from "@/socket";
+
+const selectedPattern = ref('21')
 
 const connected  = ref(false)
 const pqOn       = ref(false)
@@ -113,7 +118,8 @@ const zoneSliders = [
   { key: 'lowerBack',  label: 'Lower Back'  },
 ]
 
-const { frontActuators, backActuators, totalActuators, activeActuators, toggleActuator } = useActuators()
+const { frontActuators, backActuators, totalActuators, activeActuators, toggleActuator,
+        activeFrontUpper, activeFrontLower, activeBackUpper, activeBackLower } = useActuators()
 const { log, addLog } = useActivityLog()
 
 // Global slider syncs all zone sliders
@@ -126,7 +132,47 @@ function onGlobalSlider(val) {
 }
 
 function onPatternChange(p) { addLog(`Pattern → ${p}`, '') }
-function onFire() { addLog('🔥 Fire triggered', 'fire') }
+function onFire() { 
+  addLog('🔥 Fire triggered', 'fire')
+
+  if (!pqOn.value) return;
+  socket.emit(
+    "fire",
+    {
+      // mode: pqOn.value ? "PQ" : "Default",
+      signalIndex: selectedPattern.value,
+      upperFront: {
+        index: activeFrontUpper.value?.id ?? 17,
+        intensity: sliders.upperFront,
+      },
+      lowerFront: {
+        index: activeFrontLower.value?.id ?? 18,
+        intensity: sliders.lowerFront,
+      },
+      upperBack: {
+        index: activeBackUpper.value?.id ?? 5,
+        intensity: sliders.upperBack,
+      },
+      lowerBack: {
+        index: activeBackLower.value?.id ?? 7,
+        intensity: sliders.lowerBack,
+      },
+    },
+    () => {},
+  );
+}
+
+function onPqChange() {
+  addLog(`PQ ${pqOn.value ? 'ON' : 'OFF'}`, 'pq')
+
+  socket.emit(
+    "modeChange",
+    {
+      mode: pqOn.value ? "PQ" : "No PQ",
+    },
+    () => {},
+  );
+}
 
 // All zones always active — just radio-toggle within the zone
 function onToggle(side, id) {
@@ -141,6 +187,10 @@ const bottomStats = computed(() => [
   { label: 'UB',     value: sliders.upperBack  + '%' },
   { label: 'LB',     value: sliders.lowerBack  + '%' },
 ])
+
+onBeforeMount(() => {
+  socket.connect();
+});
 
 onMounted(() => {
   setTimeout(() => {

@@ -29,13 +29,26 @@
 import { ref } from 'vue'
 defineProps({ connected: { type: Boolean, default: false } })
 defineEmits(['pattern-change'])
-const selectedPattern = ref('boost')
+// const selectedPattern = ref('boost')
+const selectedPattern = defineModel('pattern', {
+  // default: 'boost',
+  default: '21'
+})
+
+// const patterns = [
+//   { value: 'boost',     label: '🔥  Boost'     },
+//   { value: 'pulse',     label: '⚡  Pulse'     },
+//   { value: 'wave',      label: '🌊  Wave'      },
+//   { value: 'impact',    label: '💥  Impact'    },
+//   { value: 'heartbeat', label: '❤️  Heartbeat' },
+// ]
+
 const patterns = [
-  { value: 'boost',     label: '🔥  Boost'     },
-  { value: 'pulse',     label: '⚡  Pulse'     },
-  { value: 'wave',      label: '🌊  Wave'      },
-  { value: 'impact',    label: '💥  Impact'    },
-  { value: 'heartbeat', label: '❤️  Heartbeat' },
+  { value: '198',     label: 'Shotgun 1'     },
+  { value: '199',     label: 'Shotgun 2'     },
+  { value: '20',     label: 'Bullet 1'     },
+  { value: '21',      label: 'Bullet 2'      },
+  { value: '163',      label: 'Pulse'      },
 ]
 </script>
 
