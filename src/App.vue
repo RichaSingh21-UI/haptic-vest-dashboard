@@ -109,7 +109,8 @@ const selectedPattern = ref('21')
 const connected  = ref(false)
 const pqOn       = ref(false)
 
-const sliders = reactive({ global: 50, upperFront: 50, lowerFront: 50, upperBack: 50, lowerBack: 50 })
+const sliders = reactive({ global: 65, upperFront: 90, lowerFront: 65, upperBack: 78, lowerBack: 65 })
+const prevGlobal = ref(65)
 
 const zoneSliders = [
   { key: 'upperFront', label: 'Upper Front' },
@@ -122,13 +123,27 @@ const { frontActuators, backActuators, totalActuators, activeActuators, toggleAc
         activeFrontUpper, activeFrontLower, activeBackUpper, activeBackLower } = useActuators()
 const { log, addLog } = useActivityLog()
 
-// Global slider syncs all zone sliders
+// Global slider shifts all zone sliders by the same delta, stopping at boundaries
 function onGlobalSlider(val) {
-  sliders.upperFront = val
-  sliders.lowerFront = val
-  sliders.upperBack  = val
-  sliders.lowerBack  = val
-  addLog(`Global → ${val}% (all zones synced)`, '')
+  const delta = val - prevGlobal.value
+  prevGlobal.value = val
+
+  if (delta === 0) return
+
+  // Clamp delta so no zone goes outside [0, 100]
+  let clampedDelta = delta
+  for (const z of zoneSliders) {
+    if (delta > 0) clampedDelta = Math.min(clampedDelta, 100 - sliders[z.key])
+    else           clampedDelta = Math.max(clampedDelta, 0   - sliders[z.key])
+  }
+
+  if (clampedDelta === 0) return
+
+  for (const z of zoneSliders) {
+    sliders[z.key] = sliders[z.key] + clampedDelta
+  }
+
+  addLog(`Global → ${val}% (zones ${clampedDelta >= 0 ? '+' : ''}${clampedDelta})`, '')
 }
 
 function onPatternChange(p) { addLog(`Pattern → ${p}`, '') }
